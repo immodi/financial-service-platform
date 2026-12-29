@@ -8,35 +8,43 @@ public class Account
     public Status AccountStatus { get; private set; } = Status.Active;
     public FiatWallet? FiatWallet { get; private set; }
     public CryptoWallet? CryptoWallet { get; private set; }
+    private readonly List<Transaction> _transactions = [];
+
+    public IReadOnlyCollection<Transaction> Transactions => _transactions.AsReadOnly();
 
     public Account()
     {
         AccountID = Guid.NewGuid();
     }
 
-    public FiatWallet CreateFiatWallet(CurrencyCode currency)
+    public FiatWallet CreateFiatWallet(Account account, CurrencyCode currency)
     {
         if (FiatWallet != null)
             throw new InvalidOperationException(
                 "This account already has a fiat wallet.");
 
-        var wallet = new FiatWallet(currency);
+        var wallet = new FiatWallet(account, currency);
 
         FiatWallet = wallet;
         return wallet;
     }
-    public CryptoWallet CreateCryptoWallet(CryptoAsset asset)
+    public CryptoWallet CreateCryptoWallet(Account account, CryptoAsset asset)
     {
         if (CryptoWallet != null)
             throw new InvalidOperationException(
                 "This account already has a crypto wallet.");
 
-        var wallet = new CryptoWallet(asset);
+        var wallet = new CryptoWallet(account, asset);
 
         CryptoWallet = wallet;
         return wallet;
     }
 
+    internal void RecordTransaction(Transaction transaction)
+    {
+        _transactions.Add(transaction);
+    }
+    
     public void CloseAccount()
     {
         if(AccountStatus == Status.Closed)
@@ -69,5 +77,32 @@ public class Account
             );
         
         AccountStatus = Status.Suspended;
+    }
+    public void Reactivate()
+    {
+        switch (AccountStatus)
+        {
+            case Status.Closed:
+                throw new InvalidOperationException(
+                    "Your account cannot be reactivated. It's permanently closed."
+                );
+
+            case Status.Locked:
+                throw new InvalidOperationException(
+                    "Locked accounts cannot be reactivated. Contact customer support."
+                );
+
+            case Status.Active:
+                return;
+
+            case Status.Suspended:
+                AccountStatus = Status.Active;
+                return;
+        }
+    }
+        
+    public bool CanPerformTransactions()
+    {
+        return AccountStatus == Status.Active;
     }
 }

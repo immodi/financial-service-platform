@@ -4,10 +4,13 @@ namespace FinancialServicesPlatform.Domain.Entities.Wallets;
 
 public class FiatWallet : Wallet
 {
-    public CurrencyCode Currency { get; }
-
-    public FiatWallet(CurrencyCode currency)
+    public CurrencyCode CurrencyCode { get; }
+    protected override string GetAssetCode()
     {
-        Currency = currency;
+        return CurrencyCode.ToString();
+    }
+    public FiatWallet(Account account, CurrencyCode currency) : base(account)
+    {
+        CurrencyCode = currency;
     }
 }
