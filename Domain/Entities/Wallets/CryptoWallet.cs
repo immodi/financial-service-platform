@@ -5,11 +5,13 @@ namespace FinancialServicesPlatform.Domain.Entities.Wallets;
 public class CryptoWallet : Wallet
 {
     public CryptoAsset AssetCode { get; }
-    protected override string GetAssetCode()
+
+    public override string GetAssetCode()
     {
         return AssetCode.ToString();
     }
-    public CryptoWallet(Account account, CryptoAsset asset) : base(account)
+
+    internal CryptoWallet(Account account, CryptoAsset asset) : base(account)
     {
         AssetCode = asset;
     }

@@ -1,31 +1,29 @@
-using System;
-using System.Collections.Generic;
-using FinancialServicesPlatform.Domain.Entities.BankingAccounts;
-
 namespace FinancialServicesPlatform.Domain.Entities;
+
 public class Client
 {
-    public Guid ClientID { get; protected set; }
-    public required string Username { get; init; }
-    public required string Name { get; init; }
+    public Guid ClientID { get; protected set; } = Guid.NewGuid();
+    public string Username { get; init; }
+    public string Name { get; init; }
     public string? PhoneNumber { get; set; }
-    public required string Email { get; init; }
-    public required string? Address { get; init; }
-    internal List<Account> Accounts { get; init; } = [];
+    public string Email { get; init; }
+    public string? Address { get; init; }
+
+    private readonly List<Account> _accounts = [];
+
+    public IReadOnlyCollection<Account> Accounts => _accounts.AsReadOnly();
 
     public Client(string username, string name, string phoneNumber, string email, string address)
     {
-        this.Username = username;
-        this.Name = name;
-        this.PhoneNumber = phoneNumber;
-        this.Email = email;
-        this.Address = address;
+        Username = username;
+        Name = name;
+        PhoneNumber = phoneNumber;
+        Email = email;
+        Address = address;
     }
 
-    public Account CreateNewAccount()
+    internal void AddAccount(Account account)
     {
-        Account account = new CurrentAccount();
-        Accounts.Add(account);
-        return account;
+        _accounts.Add(account);
     }
 }

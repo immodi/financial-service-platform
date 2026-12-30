@@ -1,40 +1,38 @@
-﻿using FinancialServicesPlatform;
+﻿using FinancialServicesPlatform.Application.Services;
 using FinancialServicesPlatform.Domain.Entities;
-using FinancialServicesPlatform.Domain.Entities.Wallets;
+using FinancialServicesPlatform.Domain.Enums;
 
-Client ClientOne = new Client("giddyteddy", "Ted Goodman", "+1 3052025746", "giddyteddy@proton.me", "Earth 616")
-{
-	Username = "giddyteddy",
-	Name = "Ted Goodman",
-	Email = "giddyteddy@proton.me",
-	Address = "Cairo, Egypt"
-};
+var accountService = new AccountService();
+var walletService = new WalletService(accountService);
 
-Account ClientOneAccount = ClientOne.CreateNewAccount();
-
-CryptoWallet ClientOneWallet = ClientOneAccount.CreateCryptoWallet(
-    ClientOneAccount,
-    FinancialServicesPlatform.Domain.Enums.CryptoAsset.BTC
+var clientOne = new Client(
+    "giddyteddy",
+    "Ted Goodman",
+    "+1 3052025746",
+    "giddyteddy@proton.me",
+    "Cairo, Egypt"
 );
 
-ClientOneWallet.Deposit(2500m);
+var clientOneAccount = accountService.CreateAccount(clientOne);
+var clientOneWallet = walletService.CreateCryptoWallet(clientOneAccount, CryptoAsset.BTC);
 
-Console.WriteLine($"{ClientOne.Username}\nWallet Balance: {ClientOneWallet.Balance} {ClientOneWallet.AssetCode}");
+walletService.Deposit(clientOneWallet, 2500m);
 
+Console.WriteLine($"{clientOne.Username}\nWallet Balance: {clientOneWallet.Balance} {clientOneWallet.AssetCode}");
 
-var depositResult = ClientOneWallet.Deposit(500m);
+var depositResult = walletService.Deposit(clientOneWallet, 500m);
 
 if (depositResult.IsSuccess)
 {
     Console.WriteLine("Deposit completed successfully.");
-	Console.WriteLine($"{ClientOne.Username}\nWallet Balance: {ClientOneWallet.Balance} {ClientOneWallet.AssetCode}");
+    Console.WriteLine($"{clientOne.Username}\nWallet Balance: {clientOneWallet.Balance} {clientOneWallet.AssetCode}");
 }
 else
 {
     Console.WriteLine($"Deposit failed: {depositResult.Error}");
 }
 
-foreach (var transaction in ClientOneAccount.Transactions)
+foreach (var transaction in clientOneAccount.Transactions)
 {
     Console.WriteLine(
         $"{transaction.Type} | {transaction.Amount} " +

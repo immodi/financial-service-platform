@@ -1,6 +1,4 @@
-using System;
-
-namespace FinancialServicesPlatform.Domain.Common;
+namespace FinancialServicesPlatform.Application.Common;
 
 public class OperationResult
 {
